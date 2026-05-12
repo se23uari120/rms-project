@@ -1,0 +1,66 @@
+version: '3.9'
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: rms_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rms_db
+      POSTGRES_USER: rms_user
+      POSTGRES_PASSWORD: rms_password
+    ports:
+      - '5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+  
+  redis:
+    image: redis:7-alpine
+    container_name: rms_redis
+    restart: unless-stopped
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+  
+  rms_backend:
+    image: ghcr.io/srinivasan/rms-project-backend:main
+    container_name: rms_backend
+    restart: unless-stopped
+    ports:
+      - '3001:3001'
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://rms_user:rms_password@postgres:5432/rms_db
+      REDIS_URL: redis://redis:6379
+      AI_SERVICE_URL: http://ai_service:8000
+      PORT: 3001
+      FRONTEND_URL: http://localhost:80
+    depends_on:
+      - postgres
+      - redis
+      - ai_service
+    command: >
+      sh -c "npx prisma migrate deploy && npm run start:prod"
+
+  ai_service:
+    image: ghcr.io/srinivasan/rms-project-ai-service:main
+    container_name: ai_service
+    restart: unless-stopped
+    ports:
+      - '8000:8000'
+    env_file:
+      - .env
+
+  rms_frontend:
+    image: ghcr.io/srinivasan/rms-project-frontend:main
+    container_name: rms_frontend
+    restart: unless-stopped
+    ports:
+      - '80:80'
+    depends_on:
+      - rms_backend
+
+volumes:
+  postgres_data:
+  redis_data:

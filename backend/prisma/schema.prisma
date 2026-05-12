@@ -1,0 +1,378 @@
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  extensions = [vector]
+}
+
+enum Role {
+  SUPER_ADMIN
+  HR_ADMIN
+  RECRUITER
+  HIRING_MANAGER
+  INTERVIEWER
+  VENDOR
+  READ_ONLY
+}
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  INVITED
+  SUSPENDED
+}
+enum JobStatus {
+  DRAFT
+  OPEN
+  ON_HOLD
+  CLOSED
+  CANCELLED
+}
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  INTERNSHIP
+  FREELANCE
+}
+enum ExperienceLevel {
+  ENTRY
+  MID
+  SENIOR
+  LEAD
+  MANAGER
+  DIRECTOR
+}
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+enum CandidateStage {
+  PROFILE_SCREENING
+  SHORTLISTED
+  PHONE_SCREEN
+  TECHNICAL_ROUND
+  HR_ROUND
+  FINAL_ROUND
+  OFFER_SENT
+  OFFER_ACCEPTED
+  JOINED
+  REJECTED
+  WITHDRAWN
+}
+enum CandidateSource {
+  LINKEDIN
+  NAUKRI
+  INDEED
+  REFERRAL
+  VENDOR
+  DIRECT
+  CAMPUS
+  OTHER
+}
+enum VendorCategory {
+  PREFERRED
+  APPROVED
+  BLACKLISTED
+}
+enum VendorStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+model User {
+  id                  String       @id @default(cuid())
+  email               String       @unique
+  passwordHash        String?
+  firstName           String
+  lastName            String
+  role                Role         @default(RECRUITER)
+  status              UserStatus   @default(INVITED)
+  department          String?
+  avatarUrl           String?
+  mfaEnabled          Boolean      @default(false)
+  mfaSecret           String?
+  refreshToken        String?
+  passwordResetToken  String?
+  passwordResetExpiry DateTime?
+  inviteToken         String?
+  inviteExpiry        DateTime?
+  ssoProvider         String?
+  ssoId               String?
+  lastLoginAt         DateTime?
+  lastLoginIp         String?
+  createdAt           DateTime     @default(now())
+  updatedAt           DateTime     @updatedAt
+  createdById         String?
+  createdBy           User?        @relation("CreatedByUser", fields: [createdById], references: [id])
+  createdUsers        User[]       @relation("CreatedByUser")
+  activityLogs        ActivityLog[]
+  jobsCreated         Job[]        @relation("JobCreatedBy")
+  jobsAssigned        Job[]        @relation("JobAssignedTo")
+  candidatesCreated   Candidate[]  @relation("CandidateCreatedBy")
+  candidateNotes      CandidateNote[]
+  vendorsCreated      Vendor[]     @relation("VendorCreatedBy")
+
+  @@index([email])
+  @@index([role])
+  @@index([status])
+  @@map("users")
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  entity    String?
+  entityId  String?
+  ipAddress String?
+  userAgent String?
+  meta      Json?
+  createdAt DateTime @default(now())
+  @@map("activity_logs")
+}
+
+model Job {
+  id               String          @id @default(cuid())
+  title            String
+  code             String?         @unique
+  department       String
+  location         String
+  jobType          JobType         @default(FULL_TIME)
+  experienceLevel  ExperienceLevel @default(MID)
+  status           JobStatus       @default(DRAFT)
+  approvalStatus   ApprovalStatus  @default(PENDING)
+  description      String?
+  requirements     String?
+  responsibilities String?
+  benefits         String?
+  minSalary        Float?
+  maxSalary        Float?
+  currency         String?         @default("INR")
+  salaryVisible    Boolean         @default(false)
+  headcount        Int             @default(1)
+  filledCount      Int             @default(0)
+  publishedOn      String[]        @default([])
+  publishedAt      DateTime?
+  closedAt         DateTime?
+  targetDate       DateTime?
+  createdById      String
+  createdBy        User            @relation("JobCreatedBy", fields: [createdById], references: [id])
+  assignedToId     String?
+  assignedTo       User?           @relation("JobAssignedTo", fields: [assignedToId], references: [id])
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  applications     CandidateJob[]
+  vendorJobs       VendorJob[]
+  aiScores         AIScore[]
+  aiMatchings      AIMatching[]
+  outreach         SocialOutreach[]
+
+  @@index([status])
+  @@index([department])
+  @@index([location])
+  @@map("jobs")
+}
+
+model Candidate {
+  id              String          @id @default(cuid())
+  firstName       String
+  lastName        String
+  email           String          @unique
+  phone           String?
+  location        String?
+  currentTitle    String?
+  currentCompany  String?
+  totalExperience Float?
+  noticePeriod    Int?
+  expectedSalary  Float?
+  currentSalary   Float?
+  currency        String?         @default("INR")
+  linkedinUrl     String?
+  portfolioUrl    String?
+  resumeUrl       String?
+  resumeText      String?
+  skills          String[]        @default([])
+  source          CandidateSource @default(DIRECT)
+  rating          Int?
+  tags            String[]        @default([])
+  summary         String?
+  embedding       Unsupported("vector(1536)")?
+  createdById     String
+  createdBy       User            @relation("CandidateCreatedBy", fields: [createdById], references: [id])
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  applications    CandidateJob[]
+  notes           CandidateNote[]
+  profile         CandidateProfile?
+  aiScores        AIScore[]
+  aiMatchings     AIMatching[]
+  outreach        SocialOutreach[]
+
+  @@index([email])
+  @@index([source])
+  @@map("candidates")
+}
+
+model CandidateJob {
+  id          String         @id @default(cuid())
+  candidateId String
+  candidate   Candidate      @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobId       String
+  job         Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  stage       CandidateStage @default(PROFILE_SCREENING)
+  rejectedAt  DateTime?
+  offeredAt   DateTime?
+  joinedAt    DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  @@unique([candidateId, jobId])
+  @@map("candidate_jobs")
+}
+
+model CandidateNote {
+  id          String    @id @default(cuid())
+  candidateId String
+  candidate   Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id])
+  content     String
+  createdAt   DateTime  @default(now())
+  @@map("candidate_notes")
+}
+
+model Vendor {
+  id              String         @id @default(cuid())
+  name            String
+  email           String         @unique
+  phone           String?
+  website         String?
+  contactPerson   String?
+  category        VendorCategory @default(APPROVED)
+  status          VendorStatus   @default(ACTIVE)
+  specialization  String[]       @default([])
+  rating          Int?
+  commissionRate  Float?
+  notes           String?
+  address         String?
+  gstin           String?
+  createdById     String
+  createdBy       User           @relation("VendorCreatedBy", fields: [createdById], references: [id])
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  vendorJobs      VendorJob[]
+
+  @@index([email])
+  @@index([status])
+  @@map("vendors")
+}
+
+model VendorJob {
+  id         String   @id @default(cuid())
+  vendorId   String
+  vendor     Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  jobId      String
+  job        Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+  @@unique([vendorId, jobId])
+  @@map("vendor_jobs")
+}
+
+enum SocialPlatform {
+  GITHUB
+  LEETCODE
+  LINKEDIN
+  WHATSAPP
+}
+
+model CandidateProfile {
+  id           String   @id @default(cuid())
+  candidateId  String   @unique
+  candidate    Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  githubUrl    String?
+  githubUsername String?
+  githubStats  Json?
+  leetcodeUrl  String?
+  leetcodeUsername String?
+  leetcodeStats Json?
+  linkedinUrl  String?
+  linkedinId   String?
+  whatsappNumber String?
+  profiles     Json?    @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  @@map("candidate_profiles")
+}
+
+model AIScore {
+  id            String   @id @default(cuid())
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobId         String?
+  job           Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  overallScore  Float
+  technicalScore Float
+  experienceScore Float
+  skillsMatch   Float
+  cultureFit    Float
+  matchDetails  Json?
+  analysis      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@unique([candidateId, jobId])
+  @@map("ai_scores")
+}
+
+model AIMatching {
+  id             String   @id @default(cuid())
+  candidateId    String
+  candidate      Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobId          String
+  job            Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  matchScore     Float
+  matchProbability Float?
+  reasoning      String?
+  recommendations Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  @@unique([candidateId, jobId])
+  @@map("ai_matchings")
+}
+
+model SocialOutreach {
+  id            String   @id @default(cuid())
+  candidateId   String
+  candidate     Candidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+  jobId         String?
+  job           Job?     @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  platform      SocialPlatform
+  messageType   String
+  messageContent String?
+  status        String   @default("PENDING")
+  sentAt        DateTime?
+  responseAt    DateTime?
+  response      String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@map("social_outreach")
+}
+
+model IntegrationConfig {
+  id              String   @id @default(cuid())
+  integrationName String   @unique
+  apiKey          String?
+  apiSecret       String?
+  webhookUrl      String?
+  isActive        Boolean  @default(false)
+  config          Json?    @default("{}")
+  lastSyncedAt    DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  @@map("integration_configs")
+}

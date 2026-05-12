@@ -1,0 +1,30 @@
+John Doe
+Email: john.doe@example.com
+Phone: (555) 123-4567
+Location: San Francisco, CA
+
+SUMMARY
+Experienced Senior Software Engineer with 8+ years of expertise in full-stack development, cloud architecture, and leading agile teams. Proven track record of delivering scalable web applications and optimizing system performance.
+
+EXPERIENCE
+Senior Software Engineer | Tech Innovators Inc.
+June 2019 - Present
+- Led the migration of legacy monolithic architecture to microservices using Node.js, Docker, and Kubernetes, reducing deployment time by 40%.
+- Developed and maintained React-based front-end applications, improving user engagement by 25%.
+- Mentored junior developers and established CI/CD pipelines using GitHub Actions.
+
+Software Engineer | Web Solutions LLC
+January 2016 - May 2019
+- Built RESTful APIs using Python and Django.
+- Optimized PostgreSQL database queries, improving read response times by 30%.
+- Integrated third-party payment gateways like Stripe and PayPal.
+
+EDUCATION
+Bachelor of Science in Computer Science
+University of California, Berkeley (2011 - 2015)
+
+SKILLS
+Programming Languages: JavaScript, TypeScript, Python, Java
+Frameworks/Libraries: React, Node.js, Express, Django, Next.js
+Databases: PostgreSQL, MongoDB, Redis
+DevOps/Cloud: AWS, Docker, Kubernetes, CI/CD
