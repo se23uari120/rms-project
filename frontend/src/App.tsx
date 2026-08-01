@@ -17,6 +17,7 @@ import VendorFormPage from "@/pages/vendors/VendorFormPage";
 import VendorDetailPage from "@/pages/vendors/VendorDetailPage";
 import ResumeCheckerPage from "@/pages/resume-checker/ResumeCheckerPage";
 import AnalyticsPage from "@/pages/analytics/AnalyticsPage";
+import SettingsPage from "@/pages/settings/SettingsPage";
 
 const DashboardPage = lazy(() => import("@/pages/dashboard/DashboardPage"));
 const Placeholder = ({ name }: { name: string }) => <div className="flex items-center justify-center h-64 rounded-xl bg-white border border-gray-200"><p className="text-gray-400 text-sm">{name} — coming soon</p></div>;
@@ -49,7 +50,7 @@ export default function App() {
                 <Route path="/vendors/:id/edit"      element={<VendorFormPage />} />
                 <Route path="/resume-checker"        element={<ResumeCheckerPage />} />
                 <Route path="/analytics"             element={<AnalyticsPage />} />
-                <Route path="/settings"              element={<Placeholder name="Settings" />} />
+                <Route path="/settings"              element={<SettingsPage />} />
                 <Route element={<ProtectedRoute allowedRoles={["SUPER_ADMIN", "HR_ADMIN"]} />}>
                   <Route path="/users" element={<UsersPage />} />
                 </Route>

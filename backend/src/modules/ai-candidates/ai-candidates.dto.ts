@@ -1,4 +1,5 @@
 import { IsString, IsNumber, IsOptional, IsObject, IsArray } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateAIScoreDto {
   @IsString()
@@ -38,14 +39,17 @@ export class FilterCandidatesDto {
   jobId?: string;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   minScore?: number;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   limit?: number;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   offset?: number;
 
@@ -61,14 +65,17 @@ export class AIFilterQueryDto {
   jobId?: string;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   minScore?: number;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   page?: number;
 
   @IsOptional()
+  @Type(() => Number)
   @IsNumber()
   limit?: number;
 }
