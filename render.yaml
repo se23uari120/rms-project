@@ -43,6 +43,8 @@ services:
         sync: false # Requires manual entry in dashboard
       - key: GEMINI_API_KEY
         sync: false # Requires manual entry in dashboard
+      - key: NODE_VERSION
+        value: "20"
 
   - type: web
     name: rms-ai-service
@@ -56,6 +58,8 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
+      - key: PYTHON_VERSION
+        value: "3.11.0"
 
   - type: web
     name: rms-frontend
@@ -70,3 +74,5 @@ services:
     envVars:
       - key: VITE_API_URL
         value: "https://rms-backend.onrender.com"
+      - key: NODE_VERSION
+        value: "20"
