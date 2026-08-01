@@ -28,13 +28,19 @@ services:
           name: rms-redis
           property: connectionString
       - key: AI_SERVICE_URL
-        value: "https://rms-ai-service.onrender.com"
+        fromService:
+          type: web
+          name: rms-ai-service
+          envVarKey: RENDER_EXTERNAL_URL
       - key: PORT
         value: 3001
       - key: NODE_ENV
         value: production
       - key: FRONTEND_URL
-        value: "https://rms-frontend.onrender.com" # Will be updated if frontend gets a custom name
+        fromService:
+          type: web
+          name: rms-frontend
+          envVarKey: RENDER_EXTERNAL_URL
       - key: JWT_ACCESS_SECRET
         generateValue: true
       - key: JWT_REFRESH_SECRET
@@ -73,6 +79,9 @@ services:
         destination: /index.html
     envVars:
       - key: VITE_API_URL
-        value: "https://rms-backend.onrender.com"
+        fromService:
+          type: web
+          name: rms-backend
+          envVarKey: RENDER_EXTERNAL_URL
       - key: NODE_VERSION
         value: "20"
